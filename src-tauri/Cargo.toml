@@ -16,7 +16,7 @@ crate-type = ["staticlib", "cdylib", "rlib"]
 tauri-build = { version = "2.7", features = [] }
 
 [dependencies]
-tauri = { version = "2.12", features = ["tray-icon", "image-png", "macos-private-api"] }
+tauri = { version = "2.12.2", features = ["tray-icon", "image-png", "macos-private-api"] }
 tauri-plugin-positioner = { version = "2.4", features = ["tray-icon"] }
 tauri-plugin-opener = "2.7"
 tauri-plugin-clipboard-manager = "2.4"
@@ -48,7 +48,7 @@ aes-gcm = "0.10"
 rusqlite = { version = "0.38", features = ["bundled"] }
 
 [dev-dependencies]
-tauri = { version = "2.12", features = ["test"] }
+tauri = { version = "2.12.2", features = ["test"] }
 tempfile = "3"
 
 [target.'cfg(target_os = "macos")'.dependencies]
