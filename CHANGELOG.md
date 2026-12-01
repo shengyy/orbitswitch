@@ -6,6 +6,10 @@ All notable changes to OrbitSwitch are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- Update the desktop runtime to Tauri 2.13.0.
+
 ### Fixed
 
 - On Windows, recognize running clients when their installation paths differ in case. This lets

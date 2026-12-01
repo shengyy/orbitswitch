@@ -9,8 +9,8 @@ Update this page in the same PR whenever verification scope changes.
 | | macOS 26+ | Windows 10/11 x64 |
 |---|---|---|
 | Builds and CI checks | Yes | Yes |
-| Installer | Universal `.dmg` (Apple silicon and Intel), ad-hoc signed | NSIS `-setup.exe`, unsigned |
-| Verified on a real installation | Yes (macOS 27) | **Not verified** ([#3](https://github.com/shengyy/orbitswitch/issues/3)) |
+| Installer | Universal `.dmg` (Apple silicon and Intel), ad-hoc signed | Unsigned NSIS `-setup.exe`, silent installation verified on a Windows x64 CI runner |
+| Verified with installed coding clients | Yes (macOS 27) | **Not verified** ([#3](https://github.com/shengyy/orbitswitch/issues/3)) |
 
 ## Installed-client verification (macOS)
 
@@ -104,9 +104,10 @@ Update this page in the same PR whenever verification scope changes.
 - **UI and website**: macOS Liquid Glass corner clipping and resize alignment; English and Simplified
   Chinese layouts in light and dark appearances across all three tabs, confirmation/binding/update
   sheets, and the interactive website demo.
-- **Native context menus**: on macOS 27.2.1, an isolated AppKit fixture using the app's menu code
-  and Tauri 2.12.2 delivered the update, login-item, reauthorize and remove callbacks across four
-  successive menus. Account and login-item actions used test handlers.
+- **Menu bar icon and native context menus**: on macOS 27.2.1, an isolated AppKit fixture running
+  the app's tray and menu code with Tauri 2.13.0 confirmed an 18 × 18 pt template image. Four
+  successive menus delivered the update, login-item, reauthorize and remove callbacks. Account
+  and login-item actions used test handlers.
 - **Gemini browser enrollment**: the original authorization URL preserves callback and state;
   loopback callbacks require matching state and no browser cookies. The waiting sheet's copy action
   has preparation, success and retry states. Real private-window Google sign-in remains **not verified**.
