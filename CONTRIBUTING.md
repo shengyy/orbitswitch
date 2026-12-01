@@ -29,7 +29,7 @@ CI runs these on macOS and Windows:
 
 ```bash
 bun run check                       # Biome + TypeScript
-bun run test                        # quota behavior
+bun run test                        # frontend behavior
 bun run build                       # frontend bundle
 cd src-tauri
 cargo fmt --check

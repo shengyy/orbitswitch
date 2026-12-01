@@ -10,7 +10,7 @@ import type { Account } from "./types";
 const REPOSITORY = "https://github.com/shengyy/orbitswitch";
 const WEBSITE = "https://shengyy.github.io/orbitswitch/";
 
-let onScreen: Menu | undefined;
+let lastMenu: Promise<Menu | undefined> = Promise.resolve(undefined);
 
 function anchor(event: MouseEvent): LogicalPosition {
   const target = event.currentTarget as HTMLElement | null;
@@ -21,12 +21,22 @@ function anchor(event: MouseEvent): LogicalPosition {
   return new LogicalPosition(event.clientX, event.clientY);
 }
 
-async function popup(items: NonNullable<MenuOptions["items"]>, at: LogicalPosition) {
-  const menu = await Menu.new({ items });
-  // popup() can resolve before a click. Keep the menu until the next one opens.
-  const previous = onScreen;
-  onScreen = menu;
-  await Promise.all([menu.popup(at), previous?.close()]);
+function popup(items: NonNullable<MenuOptions["items"]>, at: LogicalPosition) {
+  // popup() can resolve before a click. Keep its menu alive until the next
+  // request, and finish closing it before asking Tauri to show the next one.
+  const next = lastMenu.then(async (previous) => {
+    await previous?.close();
+    const menu = await Menu.new({ items });
+    try {
+      await menu.popup(at);
+      return menu;
+    } catch (error) {
+      await menu.close();
+      throw error;
+    }
+  });
+  lastMenu = next.catch(() => undefined);
+  return next;
 }
 
 export async function showAppMenu(

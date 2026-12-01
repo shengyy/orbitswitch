@@ -101,6 +101,9 @@ Update this page in the same PR whenever verification scope changes.
 - **UI and website**: macOS Liquid Glass corner clipping and resize alignment; English and Simplified
   Chinese layouts in light and dark appearances across all three tabs, confirmation/binding/update
   sheets, and the interactive website demo.
+- **Native context menus**: on macOS 27.2.1, an isolated AppKit fixture using the app's menu code
+  and Tauri 2.12.2 delivered the update, login-item, reauthorize and remove callbacks across four
+  successive menus. Account and login-item actions used test handlers.
 - **Gemini browser enrollment**: the original authorization URL preserves callback and state;
   loopback callbacks require matching state and no browser cookies. The waiting sheet's copy action
   has preparation, success and retry states. Real private-window Google sign-in remains **not verified**.

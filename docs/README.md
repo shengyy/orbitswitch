@@ -44,7 +44,7 @@ only **current** facts.
 | `assets/` | Shared visual assets for the README and website |
 | `assets/brand/` | SVG icon sources |
 | `assets/screenshots/` | Rendered screenshots for the README and website |
-| `scripts/` | Visual asset scripts and quota behavior tests |
+| `scripts/` | Visual asset scripts and frontend behavior tests |
 | `scripts/screenshot/` | Screenshot renderer and fictional demo data |
 | `docs/` | Maintainer reference documents |
 | `.github/` | GitHub workflows and issue / pull request templates |
