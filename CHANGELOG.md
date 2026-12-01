@@ -6,12 +6,16 @@ All notable changes to OrbitSwitch are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.4] - 2026-11-30
+
 ### Changed
 
 - Update the desktop runtime to Tauri 2.13.0.
+- Draw the macOS menu bar icon at 22 pt with a sharp 2× template on Retina displays.
 
 ### Fixed
 
+- Keep app and account menu actions working when opening native context menus in succession (#5).
 - On Windows, recognize running clients when their installation paths differ in case. This lets
   OrbitSwitch find the Antigravity desktop app and its helpers before a switch or restart (#34).
 

@@ -43,7 +43,7 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
 
     #[cfg(target_os = "macos")]
     {
-        // The 36 px asset is a 2× template for the 18 pt menu bar icon.
+        // Set the template's 2× scale so AppKit draws it at its intended point size.
         let image = tauri::image::Image::from_bytes(include_bytes!("../icons/tray-template.png"))?;
         let icon = tray_icon::Icon::from_rgba_with_scale(
             image.rgba().to_vec(),
