@@ -41,8 +41,9 @@ Visual presentation, interaction, icons and screenshots for the app and website.
 - `src/styles/tokens.css` defines all light/dark surface, text, mineral-green accent (`#476f5b` /
   `#82aa98`) and semantic status tokens. Typography uses the system font at 13 px (11–11.5 px
   secondary) with tabular numerals.
-- `assets/brand/app-icon.svg` owns the three-segment rotary selector app icon;
-  `assets/brand/tray-template.svg` owns the monochrome tray template mark.
+- `assets/brand/app-icon.svg` owns the three-segment rotary selector app icon.
+  `assets/brand/tray-template.svg` owns the monochrome macOS menu bar icon, rendered at 22 pt
+  from a 2× template.
 
 Regenerate bundled icons after editing the SVGs:
 
@@ -50,7 +51,7 @@ Regenerate bundled icons after editing the SVGs:
 rsvg-convert -w 1024 -h 1024 assets/brand/app-icon.svg -o /tmp/orbitswitch-icon.png
 bun tauri icon /tmp/orbitswitch-icon.png -o src-tauri/icons
 rm -rf src-tauri/icons/android src-tauri/icons/ios src-tauri/icons/Square*Logo.png src-tauri/icons/StoreLogo.png src-tauri/icons/64x64.png
-rsvg-convert -h 36 assets/brand/tray-template.svg -o src-tauri/icons/tray-template.png
+rsvg-convert -h 44 assets/brand/tray-template.svg -o src-tauri/icons/tray-template.png
 ```
 
 ## Screenshots
