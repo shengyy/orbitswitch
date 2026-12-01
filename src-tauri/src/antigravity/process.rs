@@ -13,6 +13,7 @@ use sysinfo::{Pid, Process, ProcessRefreshKind, ProcessesToUpdate, System, Updat
 use crate::antigravity::install::Install;
 use crate::error::{Error, Result};
 pub use crate::model::{ProcessKind, RelatedProcess};
+use crate::process_path;
 
 const GRACEFUL_TIMEOUT: Duration = Duration::from_secs(8);
 const FORCE_TIMEOUT: Duration = Duration::from_secs(3);
@@ -29,17 +30,16 @@ fn snapshot() -> System {
     system
 }
 
-fn classify(install: Option<&Install>, process: &Process) -> Option<ProcessKind> {
-    let exe = process.exe()?;
+fn classify(install: Option<&Install>, exe: &Path) -> Option<ProcessKind> {
     let file_name = exe.file_name()?.to_string_lossy().to_ascii_lowercase();
     if file_name == "agy" || file_name == "agy.exe" {
         return Some(ProcessKind::Cli);
     }
     let install = install?;
-    if !install.contains(exe) {
+    if !process_path::within(&install.root, exe) {
         return None;
     }
-    Some(if exe == install.main_exe {
+    Some(if process_path::matches(&install.main_exe, exe) {
         ProcessKind::App
     } else if file_name.starts_with("language_server") {
         ProcessKind::LanguageServer
@@ -52,7 +52,7 @@ fn related(system: &System, install: Option<&Install>) -> Vec<(Pid, ProcessKind)
     system
         .processes()
         .iter()
-        .filter_map(|(pid, process)| classify(install, process).map(|kind| (*pid, kind)))
+        .filter_map(|(pid, process)| classify(install, process.exe()?).map(|kind| (*pid, kind)))
         .collect()
 }
 
@@ -169,4 +169,78 @@ fn spawn_app(root: &Path, main_exe: &Path) -> std::io::Result<()> {
         .current_dir(root)
         .spawn()
         .map(drop)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::{fs, path::PathBuf};
+
+    fn installation(root: PathBuf) -> Install {
+        Install {
+            main_exe: root.join("Antigravity.exe"),
+            bin_dir: root.join("resources/bin"),
+            root,
+        }
+    }
+
+    #[test]
+    fn classifies_only_processes_from_the_installed_directory_and_the_agy_cli() {
+        let temp = tempfile::tempdir().unwrap();
+        let actual = installation(temp.path().join("antigravity"));
+        let discovered = installation(temp.path().join("Antigravity"));
+        let server = actual.bin_dir.join("language_server.exe");
+        let helper = actual.root.join("helper.exe");
+        let sibling = installation(temp.path().join("Antigravity Preview"));
+        fs::create_dir_all(&actual.bin_dir).unwrap();
+        fs::create_dir(&sibling.root).unwrap();
+        for exe in [&actual.main_exe, &server, &helper, &sibling.main_exe] {
+            fs::write(exe, []).unwrap();
+        }
+
+        for (exe, kind) in [
+            (&actual.main_exe, ProcessKind::App),
+            (&server, ProcessKind::LanguageServer),
+            (&helper, ProcessKind::Helper),
+        ] {
+            assert_eq!(classify(Some(&actual), exe), Some(kind));
+            assert_eq!(
+                classify(Some(&discovered), exe),
+                cfg!(windows).then_some(kind)
+            );
+        }
+        assert_eq!(classify(Some(&discovered), &sibling.main_exe), None);
+        assert_eq!(classify(None, Path::new("AGY.EXE")), Some(ProcessKind::Cli));
+    }
+
+    #[cfg(windows)]
+    #[tokio::test]
+    async fn scan_recognizes_a_live_executable_in_a_lowercase_installation() {
+        use std::process::{Command, Stdio};
+
+        let temp = tempfile::tempdir().unwrap();
+        let actual = installation(temp.path().join("antigravity"));
+        let discovered = installation(temp.path().join("Antigravity"));
+        fs::create_dir(&actual.root).unwrap();
+        let system_root = PathBuf::from(std::env::var_os("SystemRoot").unwrap());
+        fs::copy(system_root.join("System32/ping.exe"), &actual.main_exe).unwrap();
+        let mut child = Command::new(&actual.main_exe)
+            .args(["-t", "127.0.0.1"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap();
+        let found = wait_until(Duration::from_secs(5), || {
+            scan(Some(&discovered))
+                .iter()
+                .any(|p| p.pid == child.id() && p.kind == ProcessKind::App)
+        })
+        .await;
+        let _ = child.kill();
+        child.wait().unwrap();
+        assert!(
+            found,
+            "the running fixture should be classified as the main app"
+        );
+    }
 }

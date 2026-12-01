@@ -70,6 +70,9 @@ Update this page in the same PR whenever verification scope changes.
 
 ## Synthetic and loopback verification
 
+- **Windows process detection**: a fixture launched from a lowercase installation directory is
+  visible as the Antigravity main process. Path fixtures also cover helpers, the language server,
+  the standalone CLI and exclusion of a similarly named neighboring installation.
 - **Antigravity quota**: the loopback check uses the current installed hub identity. Synthetic
   cases cover reset times, distinguishing empty groups from exhausted windows, and preserving
   additional reported groups outside account rankings.
