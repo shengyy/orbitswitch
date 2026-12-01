@@ -1,6 +1,6 @@
 //! Discover the official CLI, its runtime `PATH`, and the desktop bundle without launching them.
 
-use crate::provider::Provider;
+use crate::{process_path, provider::Provider};
 use std::{
     cmp::Reverse,
     collections::HashSet,
@@ -20,7 +20,7 @@ pub struct Cli {
 
 impl Cli {
     pub fn matches_exe(&self, exe: &Path) -> bool {
-        self.program == exe || self.canonical == exe
+        process_path::matches(&self.program, exe) || process_path::matches(&self.canonical, exe)
     }
 }
 
@@ -412,10 +412,6 @@ pub fn locate(provider: Provider) -> Install {
         }
     }
     install
-}
-
-pub fn contains(root: &Path, path: &Path) -> bool {
-    path.starts_with(root)
 }
 
 #[cfg(test)]

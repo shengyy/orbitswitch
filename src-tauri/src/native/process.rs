@@ -1,10 +1,12 @@
 //! Process changes are called only by confirmed account/process commands.
-use super::install::{Install, contains};
+use super::install::Install;
 use crate::{
     error::{Error, Result},
     model::{ProcessKind, RelatedProcess},
+    process_path,
     provider::Provider,
 };
+use std::path::Path;
 use std::time::{Duration, Instant};
 use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
 fn system() -> System {
@@ -16,11 +18,21 @@ fn system() -> System {
     );
     s
 }
-fn kind(_provider: Provider, install: &Install, exe: &std::path::Path) -> Option<ProcessKind> {
-    if install.executable.as_deref() == Some(exe) {
+fn is_main(install: &Install, exe: &Path) -> bool {
+    install
+        .executable
+        .as_ref()
+        .is_some_and(|main| process_path::matches(main, exe))
+}
+fn kind(_provider: Provider, install: &Install, exe: &Path) -> Option<ProcessKind> {
+    if is_main(install, exe) {
         return Some(ProcessKind::App);
     }
-    if install.app.as_ref().is_some_and(|root| contains(root, exe)) {
+    if install
+        .app
+        .as_ref()
+        .is_some_and(|root| process_path::within(root, exe))
+    {
         return Some(ProcessKind::Helper);
     }
     if install.cli.as_ref().is_some_and(|cli| cli.matches_exe(exe)) {
@@ -98,11 +110,50 @@ pub async fn launch(install: &Install) -> Result<()> {
         if system()
             .processes()
             .values()
-            .any(|p| p.exe() == install.executable.as_deref())
+            .any(|p| p.exe().is_some_and(|exe| is_main(install, exe)))
         {
             return Ok(());
         }
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
     Err(Error::Launch("the main process did not appear".into()))
+}
+
+#[cfg(all(test, windows))]
+mod tests {
+    use super::*;
+    use crate::native::install::Cli;
+    use std::fs;
+
+    #[test]
+    fn matches_desktop_helpers_and_canonical_cli_paths_on_windows() {
+        let temp = tempfile::tempdir().unwrap();
+        let root = temp.path().join("claude");
+        fs::create_dir(&root).unwrap();
+        let app = root.join("CLAUDE.EXE");
+        let helper = root.join("helper.exe");
+        let cli = temp.path().join("claude-cli.exe");
+        for exe in [&app, &helper, &cli] {
+            fs::write(exe, []).unwrap();
+        }
+        let discovered = temp.path().join("Claude");
+        let install = Install {
+            executable: Some(discovered.join("Claude.exe")),
+            app: Some(discovered),
+            cli: Some(Cli {
+                program: temp.path().join("shim.exe"),
+                canonical: cli.canonicalize().unwrap(),
+                path_env: Default::default(),
+            }),
+        };
+        assert!(is_main(&install, &app));
+        assert_eq!(
+            kind(Provider::Claude, &install, &helper),
+            Some(ProcessKind::Helper)
+        );
+        assert_eq!(
+            kind(Provider::Claude, &install, &cli),
+            Some(ProcessKind::Cli)
+        );
+    }
 }

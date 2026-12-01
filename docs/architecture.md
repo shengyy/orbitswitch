@@ -36,6 +36,7 @@ severity and recommendations from the snapshot.
 | `provider.rs` | Provider identities (`Antigravity`, `Codex`, `Claude`) |
 | `accounts.rs` | Antigravity browser sign-in, removal and live sign-in adoption |
 | `switcher.rs` | Antigravity account switch, stop and restart |
+| `process_path.rs` | Match running executables to the installed clients |
 | `native/` | Codex and Claude CLI/runtime discovery, isolated login execution, identity/quota APIs, live credential stores, Claude Desktop pairing, process control and rollback transactions |
 | `quota.rs` | Concurrent quota and plan refresh |
 | `scheduler.rs` | 5-minute background upkeep and scheduled update checks |
