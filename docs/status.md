@@ -9,8 +9,8 @@ Update this page in the same PR whenever verification scope changes.
 | | macOS 26+ | Windows 10/11 x64 |
 |---|---|---|
 | Builds and CI checks | Yes | Yes |
-| Installer | Universal `.dmg` (Apple silicon and Intel), ad-hoc signed | NSIS `-setup.exe`, unsigned |
-| Verified on a real installation | Yes (macOS 27) | **Not verified** ([#3](https://github.com/shengyy/orbitswitch/issues/3)) |
+| Installer | Universal `.dmg` (Apple silicon and Intel), ad-hoc signed | Unsigned NSIS `-setup.exe`, silent installation verified on a Windows x64 CI runner |
+| Verified with installed coding clients | Yes (macOS 27) | **Not verified** ([#3](https://github.com/shengyy/orbitswitch/issues/3)) |
 
 ## Installed-client verification (macOS)
 
