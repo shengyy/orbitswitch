@@ -8,6 +8,7 @@ mod error;
 mod google;
 mod model;
 mod native;
+mod process_path;
 mod provider;
 mod quota;
 mod registry;
