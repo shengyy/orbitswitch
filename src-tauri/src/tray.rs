@@ -42,18 +42,27 @@ pub fn create(app: &AppHandle) -> tauri::Result<()> {
         });
 
     #[cfg(target_os = "macos")]
-    let builder = builder
-        .icon(tauri::image::Image::from_bytes(include_bytes!(
-            "../icons/tray-template.png"
-        ))?)
-        .icon_as_template(true);
+    {
+        // The 36 px asset is a 2× template for the 18 pt menu bar icon.
+        let image = tauri::image::Image::from_bytes(include_bytes!("../icons/tray-template.png"))?;
+        let icon = tray_icon::Icon::from_rgba_with_scale(
+            image.rgba().to_vec(),
+            image.width(),
+            image.height(),
+            2.0,
+        )?;
+        builder
+            .build(app)?
+            .with_inner_tray_icon(move |tray| tray.set_icon_templated(Some(icon)))??;
+    }
 
     #[cfg(not(target_os = "macos"))]
-    let builder = match app.default_window_icon() {
-        Some(icon) => builder.icon(icon.clone()),
-        None => builder,
-    };
-
-    builder.build(app)?;
+    {
+        let builder = match app.default_window_icon() {
+            Some(icon) => builder.icon(icon.clone()),
+            None => builder,
+        };
+        builder.build(app)?;
+    }
     Ok(())
 }
