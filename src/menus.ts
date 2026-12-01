@@ -1,10 +1,5 @@
-// Native context menus. Each item is kept as a live Resource until the next
-// menu opens because Tauri drops inline items and their click handlers once
-// Menu.new returns.
-
-import type { Resource } from "@tauri-apps/api/core";
 import { LogicalPosition } from "@tauri-apps/api/dpi";
-import { CheckMenuItem, Menu, MenuItem, PredefinedMenuItem } from "@tauri-apps/api/menu";
+import { Menu, type MenuOptions } from "@tauri-apps/api/menu";
 import { writeText } from "@tauri-apps/plugin-clipboard-manager";
 import { openUrl } from "@tauri-apps/plugin-opener";
 import type { MouseEvent } from "react";
@@ -15,9 +10,7 @@ import type { Account } from "./types";
 const REPOSITORY = "https://github.com/shengyy/orbitswitch";
 const WEBSITE = "https://shengyy.github.io/orbitswitch/";
 
-type Entry = "separator" | { text: string; action?: () => void; enabled?: boolean; checked?: boolean };
-
-let onScreen: Resource[] = [];
+let onScreen: Menu | undefined;
 
 function anchor(event: MouseEvent): LogicalPosition {
   const target = event.currentTarget as HTMLElement | null;
@@ -28,20 +21,12 @@ function anchor(event: MouseEvent): LogicalPosition {
   return new LogicalPosition(event.clientX, event.clientY);
 }
 
-async function popup(entries: Entry[], at: LogicalPosition) {
-  for (const resource of onScreen) void resource.close();
-  const items = await Promise.all(
-    entries.map((entry) => {
-      if (entry === "separator") return PredefinedMenuItem.new({ item: "Separator" });
-      const { text, action, enabled = true, checked } = entry;
-      return checked === undefined
-        ? MenuItem.new({ text, enabled, action })
-        : CheckMenuItem.new({ text, enabled, checked, action });
-    }),
-  );
+async function popup(items: NonNullable<MenuOptions["items"]>, at: LogicalPosition) {
   const menu = await Menu.new({ items });
-  onScreen = [menu, ...items];
-  await menu.popup(at);
+  // popup() can resolve before a click. Keep the menu until the next one opens.
+  const previous = onScreen;
+  onScreen = menu;
+  await Promise.all([menu.popup(at), previous?.close()]);
 }
 
 export async function showAppMenu(
@@ -59,17 +44,17 @@ export async function showAppMenu(
         enabled: update.enabled && !update.checking,
         action: update.onCheck,
       },
-      "separator",
+      { item: "Separator" },
       {
         text: t("menu.launchAtLogin"),
         checked: launchAtLogin,
         action: () => void ipc.setAutostart(!launchAtLogin),
       },
       { text: t("menu.logs"), action: () => void ipc.revealLogs() },
-      "separator",
+      { item: "Separator" },
       { text: t("menu.website"), action: () => void openUrl(WEBSITE) },
       { text: t("menu.github"), action: () => void openUrl(REPOSITORY) },
-      "separator",
+      { item: "Separator" },
       { text: t("menu.quit"), action: () => void ipc.quit() },
     ],
     at,
@@ -87,7 +72,7 @@ export async function showAccountMenu(event: MouseEvent, account: Account, actio
       { text: t("menu.reauth"), action: actions.onReauth },
       // A native menu click is not a page gesture, so the web clipboard API would refuse it.
       { text: t("menu.copyEmail"), action: () => void writeText(account.email) },
-      "separator",
+      { item: "Separator" },
       { text: t("menu.remove"), action: actions.onRemove },
     ],
     anchor(event),
