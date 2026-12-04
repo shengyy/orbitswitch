@@ -1,5 +1,5 @@
 //! Claude's desktop browser sign-in is separate from its CLI OAuth credential.
-//! Capture only authentication cookies, never history, projects or settings.
+//! Pair only the sign-in cookies and authentication keys from config.json with the CLI grant.
 use super::storage;
 use crate::error::{Error, Result};
 #[cfg(target_os = "macos")]
@@ -274,6 +274,8 @@ impl Session {
     }
 }
 
+// Bootstrap may list several memberships. Without a lastActiveOrg cookie only a sole membership
+// identifies the selected workspace.
 fn verify_identity(body: &Value, subject: &str, org: &str, active_org: bool) -> Result<()> {
     if body["account"]["uuid"].as_str() != Some(subject) {
         return Err(Error::VerifyFailed);
@@ -498,7 +500,10 @@ mod tests {
         let db = Connection::open(dir.path().join("Cookies")).unwrap();
         db.execute_batch("CREATE TABLE cookies(host_key TEXT, name TEXT, path TEXT, value TEXT, encrypted_value BLOB); INSERT INTO cookies VALUES('.claude.ai','sessionKey','/','original',X''),('.example.com','unrelated','/','keep',X'');").unwrap();
         let config = serde_json::json!({"lastKnownAccountUuid":"account-a", "theme":"dark", "windowBounds":{"width":900}});
-        storage::write_json(&dir.path().join("config.json"), &config).unwrap();
+        let mut cached = config.clone();
+        cached["bootSideSessions"] = serde_json::json!(["outgoing chat"]);
+        cached["bootSidebarPlaceholder"] = serde_json::json!("outgoing preview");
+        storage::write_json(&dir.path().join("config.json"), &cached).unwrap();
         let previous = capture_at(dir.path()).unwrap().unwrap();
         let mut target = previous.clone();
         target.config["lastKnownAccountUuid"] = "account-b".into();
@@ -508,6 +513,8 @@ mod tests {
         let stored = storage::read_json(&dir.path().join("config.json"))
             .unwrap()
             .unwrap();
+        assert!(stored.get("bootSideSessions").is_none());
+        assert!(stored.get("bootSidebarPlaceholder").is_none());
         assert_eq!(stored["theme"], "dark");
         assert_eq!(stored["windowBounds"]["width"], 900);
         let unrelated: String = db

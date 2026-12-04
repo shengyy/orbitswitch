@@ -1,6 +1,3 @@
-//! The credential bundle Antigravity persists after a sign-in (`token`,
-//! `auth_method`, `id_token`, plus any extra fields preserved round-trip).
-
 use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
 use chrono::{Local, SecondsFormat, TimeDelta};
@@ -12,7 +9,6 @@ use crate::google::oauth::{self, IdClaims, Profile, TokenGrant};
 
 /// Prefix go-keyring adds on macOS before base64-encoding the value.
 const KEYRING_PREFIX: &str = "go-keyring-base64:";
-/// What Antigravity records for a personal Google account sign-in.
 pub const CONSUMER_AUTH_METHOD: &str = "consumer";
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -40,7 +36,6 @@ pub struct Token {
 }
 
 impl Bundle {
-    /// Builds the bundle Antigravity expects from a fresh token grant.
     pub fn from_grant(grant: &TokenGrant, refresh_token: &str, auth_method: &str) -> Bundle {
         let expiry = Local::now() + TimeDelta::seconds(grant.expires_in);
         Bundle {
@@ -57,7 +52,6 @@ impl Bundle {
         }
     }
 
-    /// Parses either the keyring encoding or plain JSON.
     pub fn decode(raw: &str) -> Result<Bundle> {
         let raw = raw.trim();
         match raw.strip_prefix(KEYRING_PREFIX) {
@@ -104,7 +98,17 @@ mod tests {
     #[test]
     fn round_trips_keyring_encoding_and_keeps_unknown_fields() {
         let bundle = Bundle::decode(SAMPLE).unwrap();
-        let again = Bundle::decode(&bundle.to_keyring_value().unwrap()).unwrap();
+        let stored = bundle.to_keyring_value().unwrap();
+        let json = bundle.to_json().unwrap();
+        if cfg!(target_os = "macos") {
+            assert_eq!(
+                stored,
+                format!("go-keyring-base64:{}", STANDARD.encode(json))
+            );
+        } else {
+            assert_eq!(stored, json);
+        }
+        let again = Bundle::decode(&stored).unwrap();
         assert_eq!(again.token.refresh_token, "r");
         assert_eq!(again.token.extra["future"], 1);
         assert_eq!(again.extra["other"], true);

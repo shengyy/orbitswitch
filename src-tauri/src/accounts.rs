@@ -121,6 +121,8 @@ pub async fn sync_live(orbit: &Arc<Orbit>) -> Result<()> {
         orbit.update(|state| state.active_id = Some(claims.sub.clone()));
         return Ok(());
     }
+    // On 2.35.2 the bundle can have only id_token_email and an expired access token.
+    // That email and app_storage.json's last login are hints. Only a unique saved grant proves identity.
     if claims.is_none() && !refresh_token.is_empty() {
         let account_ids = orbit
             .state()

@@ -6,6 +6,14 @@ const B: &str = "codex:user-b:workspace-b";
 const C: &str = "codex:user-c:workspace-c";
 const HOST: &str = "local:/fixtures/codex";
 
+#[test]
+fn owner_matches_the_desktop_profile_key() {
+    assert_eq!(
+        owner(A).as_deref(),
+        Some("ec722400cd9960baf62a0fbe8b3266286ac8feae6873e6da8a5a5c42ba1cc168")
+    );
+}
+
 fn project(id: &str, roots: &[&str]) -> Value {
     json!({"id":id,"name":id,"rootPaths":roots,"createdAt":1,"updatedAt":2})
 }

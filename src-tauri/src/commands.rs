@@ -1,6 +1,3 @@
-//! Tauri commands: the frontend's only entry points. Each one delegates to
-//! the module that owns the behavior.
-
 use std::sync::Arc;
 use std::time::Duration;
 

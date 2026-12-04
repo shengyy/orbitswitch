@@ -53,6 +53,7 @@ fn append_unique(target: &mut Vec<String>, items: impl IntoIterator<Item = Strin
     }
 }
 
+// Desktop 26.1103 keys inactive renderer profiles by the digest of JSON.stringify([userId, accountId]).
 fn owner(id: &str) -> Option<String> {
     let (user, account) = id.strip_prefix("codex:")?.split_once(':')?;
     if user.is_empty() || account.is_empty() {

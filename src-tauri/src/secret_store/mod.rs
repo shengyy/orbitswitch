@@ -26,7 +26,6 @@ pub fn get(service: &str, account: &str) -> Result<Option<String>> {
     platform::get(service, account)
 }
 
-/// Creates or replaces the item.
 pub fn set(service: &str, account: &str, secret: &str) -> Result<()> {
     platform::set(service, account, secret)
 }

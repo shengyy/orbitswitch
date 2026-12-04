@@ -39,7 +39,6 @@ export function ago(iso: string, now = Date.now()): string {
   return t("time.hoursAgo", { n: Math.floor(ms / HOUR) });
 }
 
-/** Profile name, else the local part of the email. */
 export function displayName(name: string | null, email: string): string {
   return name?.trim() || email.split("@")[0] || email;
 }

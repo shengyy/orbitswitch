@@ -1,6 +1,5 @@
 // Stands in for Tauri's IPC so the real UI renders demo accounts in a browser.
 // Only fictional names and example.com addresses: these screenshots are public.
-// Query: ?scene=list|confirm|switching|adding
 
 const params = new URLSearchParams(location.search);
 const scene = params.get("scene") ?? "list";
@@ -163,7 +162,6 @@ window.__TAURI_INTERNALS__ = {
 document.addEventListener("DOMContentLoaded", () => {
   if (document.querySelector(".clock")) document.querySelector(".clock").textContent = "Sun Oct 25  6:15 PM";
   if (scene !== "confirm") return;
-  // Open the switch confirmation as soon as the recommended card renders.
   const observer = new MutationObserver(() => {
     const button = document.querySelector(".card:has(.tag-best) .card-identity");
     if (button) {

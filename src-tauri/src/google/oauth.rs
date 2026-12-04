@@ -24,7 +24,6 @@ pub const SCOPES: [&str; 7] = [
     "https://www.googleapis.com/auth/experimentsandconfigs",
 ];
 
-/// URL-safe random string with `bytes` bytes of entropy.
 pub fn random_token(bytes: usize) -> Result<String> {
     let mut buf = vec![0u8; bytes];
     getrandom::fill(&mut buf).map_err(|err| Error::Invalid(err.to_string()))?;
@@ -132,7 +131,6 @@ async fn token_request(http: &reqwest::Client, form: &[(&str, &str)]) -> Result<
     }
 }
 
-/// Identity of a Google account.
 #[derive(Debug, Clone, Default, Deserialize)]
 pub struct Profile {
     #[serde(alias = "sub")]

@@ -1,68 +1,80 @@
-<p align="center"><img src="assets/brand/app-icon.svg" width="104" alt="OrbitSwitch icon"></p>
+<p align="center"><img src="assets/brand/app-icon.svg" width="104" alt=""></p>
 <h1 align="center">OrbitSwitch</h1>
-<p align="center">Switch accounts. See quota. Stay in flow.</p>
-<p align="center"><a href="README.zh-CN.md">简体中文</a> · <a href="https://shengyy.github.io/orbitswitch/">Website</a> · <a href="https://github.com/shengyy/orbitswitch/releases">Releases</a></p>
 
-A compact menu bar and system tray utility for **your own** Antigravity, Codex and Claude accounts.
-Three tabs, one view of subscriptions, remaining quota and reset times.
+OrbitSwitch lives in the macOS menu bar or Windows system tray. Use it to switch between
+**your own subscription accounts** and see how much coding quota each has left, when it resets,
+and which client is signed in.
 
-<picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/hero-dark.png"><img src="assets/screenshots/hero-light.png" width="640" alt="OrbitSwitch's three platform tabs and fictional subscription accounts"></picture>
+<picture><source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/hero-dark.png"><img src="assets/screenshots/hero-light.png" width="640" alt="OrbitSwitch showing fictional subscription accounts and their remaining quota"></picture>
 
-| Tab | Account switching | Subscription quota |
+| Tab | Managed clients | Quota shown |
 |---|---|---|
-| Gemini | Antigravity desktop + `agy` CLI | Google model groups |
-| ChatGPT | Codex desktop + CLI | Codex windows and additional pools |
-| Claude | Claude Desktop + Claude Code, after linking their sign-ins | Claude shared and model-specific windows |
+| Gemini | Antigravity desktop and `agy` CLI | Google's model groups |
+| ChatGPT | Codex desktop and CLI | Codex usage windows and additional pools |
+| Claude | Claude Desktop and Claude Code | Shared and model-specific windows |
 
-Changing tabs only changes the view. A switch asks before closing clients, verifies the new sign-in,
-restores credentials on failure, and reopens the installed desktop app. Reopen CLI sessions yourself.
-A failed refresh keeps the previous numbers with a stale label. Missing windows are never guessed.
-These are the coding clients' quotas, not Gemini or ChatGPT web-chat allowances.
+A failed refresh leaves the last known numbers visible with a stale label. The bilingual
+[website](https://shengyy.github.io/orbitswitch/) has an interactive demo.
 
-Antigravity switching, Codex and Claude identity/quota reads, and Claude Desktop binding are verified
-on macOS; real Codex/Claude switching, browser enrollment and native Windows behavior remain
-**not verified**. See [docs/status.md](docs/status.md).
+## Download and use
 
-## Install and use
+Download the universal **.dmg** for macOS 26+ or the **-setup.exe** for Windows 10/11 x64 from
+[GitHub Releases](https://github.com/shengyy/orbitswitch/releases/latest). On macOS, drag
+OrbitSwitch to Applications. The app is ad-hoc signed and unnotarized. If macOS blocks first
+launch, use **System Settings → Privacy & Security → Open Anyway**. The Windows installer is
+unsigned and SmartScreen may ask for confirmation.
 
-macOS 26+ or Windows 10/11 x64. Install the official clients you want to manage; adding a Codex or
-Claude account requires its official CLI. Download from
-[Releases](https://github.com/shengyy/orbitswitch/releases).
+1. Install the official clients you want to manage. Adding a Codex or Claude account requires its CLI.
+2. Open the tray or menu bar icon and choose a tab. **Import** saves the current sign-in.
+   **Add account** opens an isolated sign-in and keeps your active session. For Gemini, use
+   **Copy sign-in link** to finish in another browser on the same computer within five minutes.
+3. To include Claude Desktop, sign in to the same account and workspace in Desktop and Claude Code,
+   then import. OrbitSwitch verifies the pair.
+4. Select an account, review the affected clients and confirm. OrbitSwitch closes their processes,
+   writes and verifies the sign-in, and reopens the desktop app. Reopen CLI sessions yourself.
+   If verification or writing fails, OrbitSwitch attempts to restore the previous credentials.
 
-macOS builds are ad-hoc signed without Apple notarization. If Gatekeeper blocks first launch, choose
-**Open** from the context menu or run `xattr -dr com.apple.quarantine /Applications/OrbitSwitch.app`.
-Windows builds are unsigned; SmartScreen may require **More info → Run anyway**.
+A confirmed Codex switch or **Restart** can recover local projects and chat memberships hidden by
+an earlier switch. Cloud projects and remote memberships stay with their owners. On macOS,
+Antigravity switching, Codex and Claude identity/quota reads, Claude Desktop binding, and local
+project recovery after a Codex restart have been verified. End-to-end Codex/Claude switching,
+sidebar expansion, isolated CLI browser enrollment and native Windows client behavior are unverified.
 
-1. Open OrbitSwitch from the menu bar or tray and choose a platform tab.
-2. **Add account** opens the official sign-in without changing your current client account.
-   **Import** saves the account already signed in on this computer.
-   For Gemini in a private window or another browser, choose **Copy sign-in link** in OrbitSwitch's
-   waiting sheet and open it on the same computer. Complete sign-in within five minutes.
-3. For Claude Desktop, sign into the same account and workspace in both Desktop and Claude Code,
-   then import.
-4. Pick another account, review the affected processes, and confirm the switch.
+If upgrading from AgyOrbit or OrbitSwitch 0.2.1, close the older app first. Keep its data and
+credential-store entries until OrbitSwitch has successfully migrated the saved accounts.
 
-Codex keeps native local projects and their chat memberships across saved accounts. If a previous
-switch hid them, choose **Restart** in the ChatGPT tab to recover them. Local project order and
-individual expansion choices follow the outgoing workspace; every switch or **Restart** expands
-the project section and full list. Destination project metadata and memberships take precedence;
-cloud-backed projects and remote memberships remain separate.
-Local-project recovery after an authorized Codex restart is verified on macOS. Account-to-account
-switching and the sidebar expansion repair remain **not verified** end to end; see
-[docs/status.md](docs/status.md).
+## Build from source
 
-The app menu offers Open at Login, logs, update checks and Quit. Updates restart OrbitSwitch only.
+Install Git, [Bun](https://bun.sh), [Rust via rustup](https://rustup.rs) and the
+[Tauri prerequisites](https://tauri.app/start/prerequisites/) for your platform
+(Xcode Command Line Tools on macOS, MSVC build tools and WebView2 on Windows).
+Run these commands in a terminal (Git Bash on Windows).
 
-Upgrading from AgyOrbit or OrbitSwitch 0.2.1: close any older app instance and install 0.2.2 or later.
-Saved accounts and authorizations transfer automatically, including accounts added in 0.2.1. Keep
-the earlier account data and credential-store entries until the first successful launch.
+```sh
+git clone https://github.com/shengyy/orbitswitch.git
+cd orbitswitch
+bun install --frozen-lockfile
+bun run check
+bun tauri build --config '{"bundle":{"createUpdaterArtifacts":false}}' --ci
+```
 
-## Local by design
+Find the installer for your machine in `src-tauri/target/release/bundle/`.
+The local build skips signing updater packages, which requires the release key.
 
-Credentials and paired desktop sessions stay in the Rust backend and the OS credential store. The
-frontend receives account metadata and quota snapshots only. OrbitSwitch contacts official
-authentication/usage endpoints and GitHub Releases for updates; there is no account server, model
-proxy, automatic rotation or telemetry. See [SECURITY.md](SECURITY.md), [PRODUCT.md](PRODUCT.md) and
-[CONTRIBUTING.md](CONTRIBUTING.md).
+## Local data and security
 
-MIT. Independent of Google, OpenAI and Anthropic; product names belong to their respective owners.
+OrbitSwitch saves account names, emails, plans and credential fingerprints in `accounts.json`
+under `~/Library/Application Support/io.github.shengyy.orbitswitch/` on macOS or
+`%APPDATA%\io.github.shengyy.orbitswitch\` on Windows. The OS credential store holds saved
+grants and sessions. The Rust backend handles tokens and paired Claude Desktop authentication
+cookies. Quota snapshots stay in memory. Codex project recovery updates local desktop metadata
+after confirmation and leaves chat content in place.
+
+Sign-in, renewal and quota checks contact the provider. Claude Desktop binding sends its session
+cookies to `claude.ai` to verify the account and organization. Updates use GitHub Releases and
+verify the signed package before installation. OrbitSwitch has no account server or telemetry.
+
+Report vulnerabilities privately with the version, platform and steps using fictional data.
+[Private security report](https://github.com/shengyy/orbitswitch/security/advisories/new).
+
+Independent of Google, OpenAI and Anthropic. [MIT license](LICENSE).

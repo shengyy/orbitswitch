@@ -1,5 +1,3 @@
-/* Stages the popover under a menu bar on a wallpaper, like it appears on macOS. */
-
 /* Keep the canvas transparent; the UI's own tokens still follow the emulated scheme. */
 :root {
   color-scheme: only light;

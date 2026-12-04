@@ -7,7 +7,6 @@ interface Props {
   picture: string | null;
 }
 
-/** Profile photo, or initials on a hue derived from the account id. */
 export function Avatar({ id, label, picture }: Props) {
   const [failed, setFailed] = useState(false);
   if (picture && !failed) {

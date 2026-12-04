@@ -1,9 +1,5 @@
-//! Open at Login.
-//!
-//! macOS registers the app itself through SMAppService, so System Settings
-//! lists OrbitSwitch by name and icon. Its popover starts hidden anyway, so no
-//! launch arguments are needed. Windows uses the per-user Run key and passes
-//! `--background` so the window starts hidden.
+//! SMAppService recognizes the login item across updates by its code identifier.
+//! The macOS bundle must be ad-hoc signed with the stable bundle ID.
 
 use auto_launch::{AutoLaunch, AutoLaunchBuilder};
 
@@ -40,4 +36,14 @@ pub fn set_enabled(enabled: bool) -> Result<()> {
         launcher.disable()
     };
     result.map_err(|err| Error::Invalid(err.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn macos_bundles_keep_the_login_item_signing_identity() {
+        let config: serde_json::Value =
+            serde_json::from_str(include_str!("../tauri.conf.json")).unwrap();
+        assert_eq!(config["bundle"]["macOS"]["signingIdentity"], "-");
+    }
 }

@@ -572,7 +572,7 @@
             </article>
             <article class="boundary-item">
               <h3 data-i18n="boundaries.b4.title">Transparent verification status</h3>
-              <p data-i18n="boundaries.b4.body">Identity and quota reads are checked against real installations. End-to-end switch verification is recorded separately in the project status.</p>
+              <p data-i18n="boundaries.b4.body">On macOS, the installed clients have been checked for account identity, workspace and quota. See the FAQ for switching coverage.</p>
             </article>
           </div>
         </div>
@@ -597,12 +597,11 @@
             </p>
           </li>
           <li>
-            <h3 data-i18n="install.s2.title">First launch (unsigned builds)</h3>
+            <h3 data-i18n="install.s2.title">First launch</h3>
             <p data-i18n="install.s2.body1">
-              Builds do not use an Apple Developer ID or Windows commercial certificate yet. On macOS, right-click the
-              app and choose Open, or clear quarantine:
+              The macOS app is ad-hoc signed and unnotarized. If macOS blocks first launch, open System Settings →
+              Privacy &amp; Security and choose Open Anyway.
             </p>
-            <pre><code>xattr -dr com.apple.quarantine /Applications/OrbitSwitch.app</code></pre>
             <p data-i18n="install.s2.body2">On Windows, choose More info → Run anyway in SmartScreen.</p>
           </li>
           <li>
@@ -638,7 +637,7 @@
           </details>
           <details>
             <summary data-i18n="faq.q5">What is verified across platforms right now?</summary>
-            <p data-i18n="faq.a5">Antigravity switching has been tested on macOS. Codex and Claude identity/quota reads, plus Claude Desktop binding, are verified read-only. Real Codex/Claude switching and native Windows behavior remain unverified; see docs/status.md for scope.</p>
+            <p data-i18n="faq.a5">Antigravity switching has been tested on macOS. Codex and Claude identity/quota reads, plus Claude Desktop binding, are verified read-only. Real Codex/Claude switching and native Windows behavior remain unverified.</p>
           </details>
         </div>
       </section>
@@ -654,13 +653,7 @@
         <div class="footer-links">
           <a href="https://github.com/shengyy/orbitswitch" data-i18n="footer.source">Source on GitHub</a>
           <a href="https://github.com/shengyy/orbitswitch/releases" data-i18n="footer.releases">Releases</a>
-          <a href="https://github.com/shengyy/orbitswitch/blob/main/SECURITY.md" data-i18n="footer.security"
-            >Security</a
-          >
-          <a href="https://github.com/shengyy/orbitswitch/blob/main/docs/status.md" data-i18n="footer.status">Status</a>
-          <a href="https://github.com/shengyy/orbitswitch/blob/main/README.zh-CN.md" data-i18n="footer.readmeZh"
-            >简体中文文档</a
-          >
+          <a href="https://github.com/shengyy/orbitswitch#local-data-and-security" data-i18n="footer.security">Security</a>
         </div>
       </div>
       <p class="fine" data-i18n="footer.fine">

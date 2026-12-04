@@ -1,8 +1,3 @@
-//! The menu bar / notification area icon.
-//!
-//! Left click toggles the OrbitSwitch surface; right click opens a small native
-//! menu for when the surface is not wanted.
-
 use tauri::AppHandle;
 use tauri::menu::{Menu, MenuItem, PredefinedMenuItem};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};

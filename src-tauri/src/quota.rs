@@ -1,5 +1,3 @@
-//! Keeping each account's quota and plan current.
-
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -45,7 +43,6 @@ pub async fn refresh_all(orbit: &Arc<Orbit>) {
     });
 }
 
-/// Refreshes when the last full refresh is older than `max_age`.
 pub async fn refresh_if_stale(orbit: &Arc<Orbit>, max_age: Duration) {
     let stale = orbit
         .state()
@@ -102,20 +99,17 @@ fn apply_refresh(state: &mut Inner, account_id: &str, result: Result<Refresh>) {
         Err(Error::TokenRevoked) => QuotaState::Reauth,
         Err(err) => {
             log::warn!("quota refresh failed: {err}");
+            if let Some(QuotaState::Ready { stale, .. }) = state.quotas.get_mut(account_id) {
+                *stale = true;
+                return;
+            }
             QuotaState::Failed {
                 code: err.code().into(),
                 message: err.to_string(),
             }
         }
     };
-    // Keep the account's last good numbers visible through a transient error.
-    let keep_previous = matches!(quota, QuotaState::Failed { .. })
-        && matches!(state.quotas.get(account_id), Some(QuotaState::Ready { .. }));
-    if keep_previous && let Some(QuotaState::Ready { stale, .. }) = state.quotas.get_mut(account_id)
-    {
-        *stale = true;
-    }
-    if !keep_previous && state.registry.get(account_id).is_some() {
+    if state.registry.get(account_id).is_some() {
         state.quotas.insert(account_id.to_owned(), quota);
     }
 }
@@ -201,7 +195,11 @@ mod tests {
             let saved = Registry::load(dir.path()).unwrap();
             assert_eq!(saved.get("sample").unwrap().plan, free_plan().ok());
             match state.quotas.get("sample").unwrap() {
-                QuotaState::Ready { fetched_at, .. } if has_previous_quota => {
+                QuotaState::Ready {
+                    fetched_at,
+                    stale: true,
+                    ..
+                } if has_previous_quota => {
                     assert_eq!(*fetched_at, previous_fetch);
                 }
                 QuotaState::Failed { .. } if !has_previous_quota => {}

@@ -56,7 +56,6 @@ fn related(system: &System, install: Option<&Install>) -> Vec<(Pid, ProcessKind)
         .collect()
 }
 
-/// The Antigravity processes running right now.
 pub fn scan(install: Option<&Install>) -> Vec<RelatedProcess> {
     related(&snapshot(), install)
         .into_iter()
@@ -99,7 +98,6 @@ pub async fn stop_all(install: Option<&Install>) -> Result<()> {
     }
 }
 
-/// Launches the IDE and waits until its main process is up.
 pub async fn launch(install: &Install) -> Result<()> {
     spawn_app(&install.root, &install.main_exe).map_err(|err| Error::Launch(err.to_string()))?;
     if wait_until(LAUNCH_TIMEOUT, || is_app_running(Some(install))).await {

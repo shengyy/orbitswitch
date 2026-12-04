@@ -46,6 +46,7 @@ fn match_saved_profile(
     Ok((matches && saved.id(Provider::Claude)? == id).then_some(saved.profile))
 }
 
+// Desktop can still authorize organization usage when the CLI is closed and its OAuth grant has expired.
 pub(super) async fn desktop_quota(
     http: &reqwest::Client,
     saved: &Session,

@@ -331,7 +331,6 @@ mod tests {
         assert_eq!(err.code(), "oauth_denied");
         assert!(!err.to_string().contains("SECRET_STDERR_PAYLOAD"));
 
-        // 2) Cancellation terminates a waiting CLI promptly.
         let sleeper = temp.path().join("sleeper");
         std::fs::write(&sleeper, "#!/bin/sh\nsleep 60\n").unwrap();
         std::fs::set_permissions(&sleeper, std::fs::Permissions::from_mode(0o755)).unwrap();

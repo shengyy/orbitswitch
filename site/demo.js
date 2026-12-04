@@ -301,15 +301,15 @@ const I18N = {
     "boundaries.b3.body":
       "专为开发者管理本人名下的多个账号设计。不提供 API 中继，不在额度耗尽时后台自动切号绕过限制。",
     "boundaries.b4.title": "诚实呈现验证范围",
-    "boundaries.b4.body": "身份与额度读取在真实安装上核对，完整账号切换的验证范围单独记录在项目状态文档。",
+    "boundaries.b4.body": "已在 macOS 实机核对客户端身份、工作区和额度。账号切换的验证范围见下方常见问题。",
     "install.eyebrow": "快速上手",
     "install.title": "三步安装 OrbitSwitch",
     "install.s1.title": "获取安装包",
     "install.s1.body":
       "下载适用于 macOS 26+ 的通用 .dmg（Apple silicon 与 Intel）或 Windows 10/11 x64 的 -setup.exe 安装程序。请确保已安装对应的编程工具。",
-    "install.s2.title": "首次打开（未签名构建说明）",
+    "install.s2.title": "首次打开",
     "install.s2.body1":
-      "当前构建尚未配置 Apple Developer ID 或 Windows 商业代码签名证书。在 macOS 上可右键应用选择“打开”，或运行：",
+      "macOS 应用使用 ad-hoc 签名，尚未公证。若首次启动被拦截，请在“系统设置 → 隐私与安全性”中选择“仍要打开”。",
     "install.s2.body2": "在 Windows SmartScreen 提示中选择“更多信息 → 仍要运行”。",
     "install.s3.title": "从菜单栏或托盘启动",
     "install.s3.body":
@@ -330,12 +330,10 @@ const I18N = {
       "确认后会关闭受影响的桌面与 CLI 进程，写入并验证账号，再打开桌面应用。CLI 会话需手动重开；凭据写入或校验失败会恢复原登录。",
     "faq.q5": "目前各平台与客户端的验证进度如何？",
     "faq.a5":
-      "Antigravity 切换已在 macOS 验证。Codex、Claude 的身份与额度读取以及 Claude Desktop 关联通过了只读验证；真实 Codex/Claude 切换及 Windows 客户端行为仍未验证，详见 docs/status.md。",
+      "Antigravity 切换已在 macOS 验证。Codex、Claude 的身份与额度读取以及 Claude Desktop 关联通过了只读验证；真实 Codex/Claude 切换及 Windows 客户端行为仍未验证。",
     "footer.source": "GitHub 源码",
     "footer.releases": "版本发布",
     "footer.security": "安全说明",
-    "footer.status": "验证状态",
-    "footer.readmeZh": "中文文档",
     "footer.fine":
       "OrbitSwitch 是独立的开源项目（MIT License），与 Google、OpenAI 或 Anthropic 无隶属或背书关系。Antigravity、Gemini、ChatGPT、Codex、Claude 及 Claude Code 均为各自所有者的商标。",
   },

@@ -1,5 +1,3 @@
-// Inline SVG icons drawn on a 16px grid; they inherit `currentColor`.
-
 import type { ImgHTMLAttributes, SVGProps } from "react";
 import orbitLogo from "../../assets/brand/app-icon.svg?url";
 
