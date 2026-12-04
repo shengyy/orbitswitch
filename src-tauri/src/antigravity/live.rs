@@ -1,10 +1,5 @@
-//! The credential Antigravity is currently signed in with.
-//!
-//! Antigravity's language server stores it with go-keyring under service
-//! `gemini`, account `antigravity`, and mirrors it to
-//! `~/.gemini/jetski-standalone-oauth-token`, which it reads when the keyring
-//! times out. OrbitSwitch reads the keyring first and always writes both, so the
-//! two copies never disagree about the active account.
+//! The language server mirrors its go-keyring credential to a raw JSON file for keyring timeouts.
+//! Both copies must agree before Antigravity is relaunched.
 
 use std::fs;
 use std::io::Write;
@@ -48,7 +43,6 @@ pub fn clear() -> Result<()> {
     }
 }
 
-/// Atomically replaces `path` with owner-only permissions.
 fn write_private_file(path: &PathBuf, contents: &[u8]) -> Result<()> {
     let dir = path
         .parent()

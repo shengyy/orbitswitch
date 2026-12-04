@@ -77,8 +77,6 @@ async fn sends_installed_version_and_refreshes_it_after_an_upgrade() {
                     })
                     .unwrap();
                 assert!(ua.starts_with("OrbitSwitch/"));
-                // The upstream gate returns HTTP 200 with only Claude if
-                // the vendor product/version token is missing or stale.
                 let mut groups = vec![serde_json::json!({
                     "displayName":"Claude and GPT models",
                     "buckets":[{"window":"5h","remainingFraction":0.8}]

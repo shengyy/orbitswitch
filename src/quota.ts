@@ -1,5 +1,3 @@
-// Derived quota facts used by several components.
-
 import type { Account, QuotaGroup, QuotaWindow } from "./types";
 
 export type Severity = "ok" | "low" | "critical";
@@ -27,7 +25,6 @@ function score(account: Account): number | null {
   return primary + ((gemini && available(gemini)) ?? 0) / 1000;
 }
 
-/** The other account worth switching to, if it clearly beats the current one. */
 export function bestAccountId(accounts: Account[], activeId: string | null): string | null {
   const active = accounts.find((a) => a.id === activeId);
   const activeScore = active ? score(active) : 0;

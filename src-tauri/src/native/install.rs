@@ -14,7 +14,7 @@ pub struct Cli {
     pub program: PathBuf,
     /// Canonical target executable, matched alongside `program` when scanning running processes.
     pub canonical: PathBuf,
-    /// Complete `PATH` passed to CLI subprocesses so script runtimes (`node`, `bun`, etc.) resolve.
+    /// A GUI launch can find the CLI shim yet lack the Node or Bun needed by its shebang.
     pub path_env: OsString,
 }
 

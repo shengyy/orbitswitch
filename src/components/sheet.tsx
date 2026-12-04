@@ -9,7 +9,6 @@ interface Props {
   onConfirm?: () => void;
 }
 
-/** A card that slides up over the panel for confirmations and progress. */
 export function Sheet({ children, className = "", onDismiss, onConfirm }: Props) {
   const layer = useRef<HTMLDivElement>(null);
   const sheet = useRef<HTMLDivElement>(null);

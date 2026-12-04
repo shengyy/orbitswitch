@@ -671,8 +671,7 @@ h2 {
   font-size: 0.8438rem;
 }
 
-.install-steps p + p,
-.install-steps pre + p {
+.install-steps p + p {
   margin-top: 0.55rem;
 }
 
@@ -685,15 +684,6 @@ h2 {
 
 .install-links a {
   color: var(--accent);
-}
-
-pre {
-  margin: 0.55rem 0 0;
-  padding: 0.55rem 0.7rem;
-  border-radius: var(--radius-sm);
-  background: var(--code-bg);
-  overflow-x: auto;
-  font: 0.74rem / 1.45 var(--mono);
 }
 
 /* FAQ */

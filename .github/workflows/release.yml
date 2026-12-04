@@ -95,9 +95,7 @@ jobs:
       - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
         with:
           workspaces: src-tauri
-          # Same key in CI and Release so PR checks can restore what main saved (OS/arch stay in the key).
           shared-key: tauri
-          # Release runs on main are the only cache writers; PR checks restore this cache.
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: bun install --frozen-lockfile
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0

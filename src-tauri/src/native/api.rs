@@ -138,22 +138,21 @@ pub async fn usage(
     .await
 }
 pub fn verify_usage_identity(provider: Provider, credential: &Value, usage: &Value) -> Result<()> {
-    if provider == Provider::Codex
-        && usage["account_id"].as_str() != credential["tokens"]["account_id"].as_str()
-    {
+    if provider != Provider::Codex {
+        return Ok(());
+    }
+    if usage["account_id"].as_str() != credential["tokens"]["account_id"].as_str() {
         return Err(Error::VerifyFailed);
     }
-    if provider == Provider::Codex {
-        let profile = claims(
-            credential["tokens"]["id_token"]
-                .as_str()
-                .ok_or(Error::VerifyFailed)?,
-        )?;
-        if let Some(user) = usage["user_id"].as_str()
-            && profile["https://api.openai.com/auth"]["chatgpt_user_id"].as_str() != Some(user)
-        {
-            return Err(Error::VerifyFailed);
-        }
+    let profile = claims(
+        credential["tokens"]["id_token"]
+            .as_str()
+            .ok_or(Error::VerifyFailed)?,
+    )?;
+    if let Some(user) = usage["user_id"].as_str()
+        && profile["https://api.openai.com/auth"]["chatgpt_user_id"].as_str() != Some(user)
+    {
+        return Err(Error::VerifyFailed);
     }
     Ok(())
 }
@@ -389,6 +388,26 @@ mod tests {
             .is_empty()
         );
     }
+    #[test]
+    fn codex_usage_must_match_both_the_user_and_workspace() {
+        let claims = URL_SAFE_NO_PAD
+            .encode(br#"{"https://api.openai.com/auth":{"chatgpt_user_id":"user-a"}}"#);
+        let credential = serde_json::json!({"tokens":{"account_id":"workspace-a","id_token":format!("x.{claims}.x")}});
+        let verify = |user, workspace| {
+            let usage = serde_json::json!({"user_id":user,"account_id":workspace});
+            verify_usage_identity(Provider::Codex, &credential, &usage)
+        };
+        assert!(verify("user-a", "workspace-a").is_ok());
+        assert!(matches!(
+            verify("user-b", "workspace-a"),
+            Err(Error::VerifyFailed)
+        ));
+        assert!(matches!(
+            verify("user-a", "workspace-b"),
+            Err(Error::VerifyFailed)
+        ));
+    }
+
     #[test]
     fn codex_arbitrary_window_and_remaining() {
         let g = groups(

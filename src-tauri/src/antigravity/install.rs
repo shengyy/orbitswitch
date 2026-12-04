@@ -1,5 +1,3 @@
-//! Locating the local Antigravity installation.
-
 use std::path::{Path, PathBuf};
 
 #[derive(Debug, Clone)]
@@ -111,7 +109,6 @@ fn candidates() -> Vec<PathBuf> {
     Vec::new()
 }
 
-/// Install roots derived from the executables of running processes.
 #[cfg(any(target_os = "macos", windows))]
 fn running_roots(root_of: impl Fn(&Path) -> Option<PathBuf>) -> Vec<PathBuf> {
     use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};

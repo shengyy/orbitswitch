@@ -146,6 +146,8 @@ pub(super) fn reveal(globals: &Object, atoms: &mut Object) -> Result<()> {
     if ids.is_empty() {
         return Ok(());
     }
+    // Desktop 26.1103.60933 can hide restored projects twice: "threads" collapses the section
+    // and the full project list defaults to closed when its expanded flag is absent.
     let mut collapsed = map_at(atoms, COLLAPSED)?.cloned().unwrap_or_default();
     collapsed.insert("threads".into(), json!(false));
     atoms.insert(COLLAPSED.into(), collapsed.into());

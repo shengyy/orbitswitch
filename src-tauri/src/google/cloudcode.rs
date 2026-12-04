@@ -39,7 +39,6 @@ struct RawBucket {
     reset_time: Option<DateTime<Utc>>,
 }
 
-/// Cloud Code client carrying the installed Antigravity version.
 pub struct Client<'a> {
     http: &'a reqwest::Client,
     user_agent: String,
@@ -47,6 +46,8 @@ pub struct Client<'a> {
 }
 
 impl<'a> Client<'a> {
+    // Re-read app.asar on each refresh. A stale hub version silently drops Gemini groups,
+    // and omitting Antigravity altogether returns 403.
     pub fn new(http: &'a reqwest::Client, install: &Install) -> Result<Self> {
         Ok(Self {
             http,
@@ -83,7 +84,6 @@ impl<'a> Client<'a> {
         Ok(response.json().await?)
     }
 
-    /// The 5-hour and weekly buckets of every model group.
     pub async fn quota(&self, access_token: &str) -> Result<Vec<QuotaGroup>> {
         let summary: SummaryResponse = self
             .post(
@@ -95,7 +95,6 @@ impl<'a> Client<'a> {
         Ok(summary.groups.into_iter().filter_map(parse_group).collect())
     }
 
-    /// The Google AI subscription behind the account.
     pub async fn plan(&self, access_token: &str) -> Result<Plan> {
         let load: LoadResponse = self
             .post(

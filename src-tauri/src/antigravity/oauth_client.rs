@@ -1,11 +1,4 @@
-//! Antigravity's own OAuth client.
-//!
-//! OrbitSwitch signs accounts in with the same client the IDE uses, so a refresh
-//! token from OrbitSwitch's browser sign-in is interchangeable with one from the
-//! IDE's own sign-in. The client ID is public (it appears in every sign-in
-//! URL). The installed-app secret is read from the local Antigravity binaries
-//! at runtime and verified against Google's token endpoint, so this
-//! repository never redistributes it and follows Antigravity upgrades.
+//! Browser grants must use the installed Antigravity client to work in the IDE after switching.
 
 use std::fmt;
 use std::fs::File;
@@ -18,7 +11,6 @@ use crate::antigravity::install::Install;
 use crate::error::{Error, Result};
 use crate::google::oauth::TOKEN_ENDPOINT;
 
-/// Antigravity's OAuth 2.0 installed-app client ID.
 pub const CLIENT_ID: &str =
     "1071006060591-tmhssin2h21lcre235vtolojh4g403ep.apps.googleusercontent.com";
 
@@ -133,7 +125,7 @@ mod tests {
         let dir = std::env::temp_dir().join(format!("orbitswitch-scan-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("bin");
-        // Built at runtime so the source never contains a secret-shaped literal.
+        // GitHub secret scanning flags even fictional full-length literals with this prefix.
         let secret = [
             std::str::from_utf8(SECRET_PREFIX).unwrap(),
             "abcdefghijklmnopqrstuvwx_-01",

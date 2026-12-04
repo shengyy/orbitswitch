@@ -1,9 +1,3 @@
-// Renders the README and site screenshots from the real UI with demo data.
-//   bun scripts/screenshot/render.ts
-// Needs Google Chrome and ImageMagick (`magick`). Renders at 3x and writes
-// assets/screenshots/{hero,flow,codex,claude,adding}-{light,dark}@3x.png plus 2x
-// copies without the suffix.
-
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -16,7 +10,6 @@ const out = join(repo, "assets/screenshots");
 const site = await mkdtemp(join(tmpdir(), "orbitswitch-site-"));
 const profile = await mkdtemp(join(tmpdir(), "orbitswitch-chrome-"));
 
-// 1. Build the real frontend and stage it under a menu bar with the mocked IPC.
 await $`bunx vite build --base ./ --outDir ${site} --emptyOutDir`.cwd(repo).quiet();
 const tray = (await Bun.file(join(repo, "assets/brand/tray-template.svg")).text())
   .replace(/<!--[\s\S]*?-->/g, "")
@@ -41,7 +34,6 @@ const server = Bun.serve({
   },
 });
 
-// 2. Drive Chrome over the DevTools protocol.
 const chrome = Bun.spawn(
   [
     CHROME,
@@ -126,7 +118,6 @@ async function shoot(scene: string, scheme: "light" | "dark", ready: string, fil
   await Bun.write(file, Buffer.from(String(shot.data), "base64"));
 }
 
-// 3. Account lists and sheets in both appearances, at 3x and 2x.
 const work = await mkdtemp(join(tmpdir(), "orbitswitch-shots-"));
 const publish = async (source: string, name: string) => {
   await $`cp ${source} ${join(out, `${name}@3x.png`)}`.quiet();

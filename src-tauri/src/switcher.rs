@@ -1,10 +1,5 @@
-//! Switching Antigravity to another account, plus plain stop and restart.
-//!
-//! Switch order: mint a fresh token for the target first (nothing is touched
-//! if Google refuses), save the current sign-in back to its account, stop
-//! every Antigravity process, write the credential, verify it, relaunch. If
-//! writing or verifying fails, the previous credential is restored; once the
-//! new one is verified the switch stands even if the relaunch fails.
+//! Verify the target grant before interrupting client work. After a verified write,
+//! a relaunch failure leaves the new account in place.
 
 use std::sync::Arc;
 

@@ -67,6 +67,7 @@ pub fn location(provider: Provider, root: PathBuf, isolated: bool) -> Result<Loc
                 "unsupported Codex credential storage mode".into(),
             ));
         }
+        // The CLI names its keyring entry after the canonical CODEX_HOME, including for symlinked homes.
         let canonical = root.canonicalize().unwrap_or(root.clone());
         let hash = hex(&Sha256::digest(canonical.to_string_lossy().as_bytes()));
         return Ok(Location {
@@ -87,6 +88,7 @@ pub fn location(provider: Provider, root: PathBuf, isolated: bool) -> Result<Loc
             .ok()
             .or_else(|| std::env::var("CLAUDE_CONFIG_DIR").ok())
     };
+    // Claude Code hashes the NFC spelling of a custom config path, including for isolated logins.
     let suffix = storage_dir
         .filter(|s| !s.is_empty())
         .map(|s| {
@@ -303,6 +305,14 @@ fn hex(bytes: &[u8]) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn isolated_claude_login_uses_the_cli_keychain_namespace() {
+        let location = location(Provider::Claude, "/fixtures/cafe\u{301}".into(), true).unwrap();
+        let (service, _) = location.keyring.unwrap();
+        assert_eq!(service, "Claude Code-credentials-db2f15cd");
+    }
+
     #[test]
     fn native_file_rollback_preserves_unrelated_settings() {
         let dir = tempfile::tempdir().unwrap();

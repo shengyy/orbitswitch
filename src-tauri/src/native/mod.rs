@@ -518,7 +518,7 @@ pub async fn switch(orbit: &Arc<Orbit>, provider: Provider, id: &str) -> Result<
     let was_running = process::is_running(provider, &install);
     orbit.set_operation(step(SwitchStep::Closing));
     process::stop(provider, &install).await?;
-    // Capture after every writer has stopped. Any failure before writing reopens the original app.
+    // Electron may flush its last credential and workspace changes during shutdown.
     let prepared = async {
         let backup = live::Backup::take(&location)?;
         let previous_desktop = if provider == Provider::Claude {

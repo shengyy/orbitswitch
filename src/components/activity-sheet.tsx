@@ -16,7 +16,6 @@ interface Props {
   onCopySignInLink: () => Promise<void>;
 }
 
-/** Progress for whatever the backend is doing right now. */
 export function ActivitySheet({ operation, accounts, onCancelAdd, onCopySignInLink }: Props) {
   const [copyState, setCopyState] = useState<"idle" | "copying" | "copied" | "failed">("idle");
   const vars = "provider" in operation ? providerInfo[operation.provider] : {};
