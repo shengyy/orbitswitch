@@ -1,9 +1,16 @@
 name: Release
 run-name: Release v${{ inputs.version }} by @${{ github.actor }}
 
-# Started by hand from the Actions tab on main. Builds the macOS and Windows
-# installers from main's current commit and attaches them to a draft release
-# tagged v<version>; publishing the draft creates the tag.
+# On release approval, bump Cargo.toml and Cargo.lock in a PR and merge through gate.
+# gh workflow run release.yml --ref main -f version=X.Y.Z
+# Watch its run ID with gh run watch RUN_ID --exit-status.
+# Before publishing, download the draft assets with gh release download vX.Y.Z --dir "$dir".
+# Mount the DMG. Check codesign -dv for io.github.shengyy.orbitswitch, lipo -archs for arm64 + x86_64,
+# and CFBundleShortVersionString for X.Y.Z. Save the draft metadata (including asset API URLs):
+# gh api --paginate 'repos/{owner}/{repo}/releases?per_page=100' --jq '.[] | select(.tag_name == "vX.Y.Z")' > "$dir/release.json"
+# ORBITSWITCH_RELEASE_DIR="$dir" cargo test --manifest-path src-tauri/Cargo.toml release_artifacts_verify -- --ignored
+# Review the generated notes, then gh release edit vX.Y.Z --draft=false --latest
+# and confirm gh api 'repos/{owner}/{repo}/releases/latest' --jq .tag_name returns vX.Y.Z.
 on:
   workflow_dispatch:
     inputs:
@@ -24,28 +31,45 @@ defaults:
     shell: bash
 
 jobs:
-  authorize:
-    name: Authorize
+  prepare:
+    name: Prepare draft
+    permissions:
+      contents: write
+    outputs:
+      body: ${{ steps.notes.outputs.body }}
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - name: Only from main
-        run: test "${{ github.ref }}" = "refs/heads/main" || { echo "::error::Run the release from main."; exit 1; }
+        run: test "$GITHUB_REF" = "refs/heads/main" || { echo "::error::Run the release from main."; exit 1; }
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Version matches Cargo.toml and is not released yet
+        with:
+          fetch-depth: 0
+      - name: Check version and generate release notes
+        id: notes
         env:
           VERSION: ${{ inputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
           declared="$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -1)"
           test "$declared" = "$VERSION" || { echo "::error::Cargo.toml declares $declared, not $VERSION."; exit 1; }
-          if gh release view "v$VERSION" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            echo "::error::Release v$VERSION already exists."; exit 1
+          if git show-ref --verify --quiet "refs/tags/v$VERSION"; then
+            echo "::error::Tag v$VERSION already exists."; exit 1
           fi
+          releases="repos/$GITHUB_REPOSITORY/releases"
+          previous="$(gh api --paginate "$releases?per_page=100" | jq -ser --arg tag "v$VERSION" '
+            add | if any(.[]; .tag_name == $tag) then error("release already exists: " + $tag)
+            else map(select(.draft == false and .prerelease == false)) | max_by(.published_at).tag_name // ""
+            end')"
+          fields=(-f "tag_name=v$VERSION" -f "target_commitish=$GITHUB_SHA")
+          if [[ -n "$previous" ]]; then fields+=(-f "previous_tag_name=$previous"); fi
+          body="$(gh api "$releases/generate-notes" "${fields[@]}" | jq -er '.body | strings | select(test("\\S"))')"
+          delimiter="$(openssl rand -hex 16)"
+          printf 'body<<%s\n%s\n%s\n' "$delimiter" "$body" "$delimiter" >> "$GITHUB_OUTPUT"
 
   build:
     name: build (${{ matrix.os }})
-    needs: authorize
+    needs: prepare
     permissions:
       contents: write
     strategy:
@@ -76,22 +100,6 @@ jobs:
           # Release runs on main are the only cache writers; PR checks restore this cache.
           save-if: ${{ github.ref == 'refs/heads/main' }}
       - run: bun install --frozen-lockfile
-      - name: Release notes from the changelog
-        id: notes
-        env:
-          VERSION: ${{ inputs.version }}
-        run: |
-          python - <<'PYTHON'
-          import os, re, uuid
-          from pathlib import Path
-          changelog = Path("CHANGELOG.md").read_text(encoding="utf-8")
-          match = re.search(r"^## \[" + re.escape(os.environ["VERSION"]) + r"\][^\n]*\n(.*?)(?=^## \[|\Z)", changelog, re.M | re.S)
-          if not match or not match[1].strip():
-              raise SystemExit("Missing release notes in CHANGELOG.md")
-          delimiter = str(uuid.uuid4())
-          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-              output.write(f"body<<{delimiter}\n{match[1].strip()}\n{delimiter}\n")
-          PYTHON
       - uses: tauri-apps/tauri-action@1deb371b0cd8bd54025b384f1cd735e725c4060f # action-v1.0.0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -103,6 +111,6 @@ jobs:
           tagName: v${{ inputs.version }}
           releaseCommitish: ${{ github.sha }}
           releaseName: OrbitSwitch ${{ inputs.version }}
-          releaseBody: ${{ steps.notes.outputs.body }}
+          releaseBody: ${{ needs.prepare.outputs.body }}
           releaseDraft: true
           updaterJsonPreferNsis: true
