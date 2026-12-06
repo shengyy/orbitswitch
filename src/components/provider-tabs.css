@@ -48,16 +48,3 @@
   min-height: 0;
   overflow: hidden;
 }
-.card-binding {
-  margin: 0 14px 10px;
-  font-size: 10px;
-  color: var(--text-2);
-}
-.card-binding button {
-  font-size: inherit;
-  margin-left: 5px;
-}
-.card-stale {
-  color: var(--meter-low);
-  font-size: 10px;
-}

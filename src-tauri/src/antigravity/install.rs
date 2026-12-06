@@ -111,14 +111,9 @@ fn candidates() -> Vec<PathBuf> {
 
 #[cfg(any(target_os = "macos", windows))]
 fn running_roots(root_of: impl Fn(&Path) -> Option<PathBuf>) -> Vec<PathBuf> {
-    use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
-
-    let mut system = System::new();
-    system.refresh_processes_specifics(
-        ProcessesToUpdate::All,
-        true,
-        ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet),
-    );
+    let Ok(system) = crate::process_path::snapshot() else {
+        return Vec::new();
+    };
     let mut roots: Vec<PathBuf> = system
         .processes()
         .values()

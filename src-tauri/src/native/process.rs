@@ -8,16 +8,7 @@ use crate::{
 };
 use std::path::Path;
 use std::time::{Duration, Instant};
-use sysinfo::{ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
-fn system() -> System {
-    let mut s = System::new();
-    s.refresh_processes_specifics(
-        ProcessesToUpdate::All,
-        true,
-        ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet),
-    );
-    s
-}
+use sysinfo::System;
 fn is_main(install: &Install, exe: &Path) -> bool {
     install
         .executable
@@ -40,8 +31,8 @@ fn kind(_provider: Provider, install: &Install, exe: &Path) -> Option<ProcessKin
     }
     None
 }
-pub fn scan(provider: Provider, install: &Install) -> Vec<RelatedProcess> {
-    system()
+pub fn scan(system: &System, provider: Provider, install: &Install) -> Vec<RelatedProcess> {
+    system
         .processes()
         .iter()
         .filter_map(|(pid, p)| {
@@ -52,11 +43,11 @@ pub fn scan(provider: Provider, install: &Install) -> Vec<RelatedProcess> {
         })
         .collect()
 }
-pub fn is_running(provider: Provider, install: &Install) -> bool {
-    !scan(provider, install).is_empty()
+pub fn is_running(system: &System, provider: Provider, install: &Install) -> bool {
+    !scan(system, provider, install).is_empty()
 }
 pub async fn stop(provider: Provider, install: &Install) -> Result<()> {
-    let s = system();
+    let s = process_path::snapshot()?;
     for p in s.processes().values().filter(|p| {
         p.exe()
             .is_some_and(|e| kind(provider, install, e).is_some())
@@ -74,13 +65,15 @@ pub async fn stop(provider: Provider, install: &Install) -> Result<()> {
     }
     let deadline = Instant::now() + Duration::from_secs(8);
     while Instant::now() < deadline {
-        if scan(provider, install).is_empty() {
+        if !is_running(&process_path::snapshot()?, provider, install) {
             return Ok(());
         }
         tokio::time::sleep(Duration::from_millis(200)).await;
     }
     // Do not force-kill a coding agent whose work may not be saved.
-    Err(Error::ProcessStuck(scan(provider, install).len()))
+    Err(Error::ProcessStuck(
+        scan(&process_path::snapshot()?, provider, install).len(),
+    ))
 }
 pub async fn launch(install: &Install) -> Result<()> {
     let Some(app) = &install.app else {
@@ -107,7 +100,8 @@ pub async fn launch(install: &Install) -> Result<()> {
     }
     let deadline = Instant::now() + Duration::from_secs(8);
     while Instant::now() < deadline {
-        if system()
+        if process_path::snapshot()
+            .map_err(|err| Error::Launch(err.to_string()))?
             .processes()
             .values()
             .any(|p| p.exe().is_some_and(|exe| is_main(install, exe)))

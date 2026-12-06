@@ -51,7 +51,7 @@ async fn reads_installation_sign_in_and_quota() {
     );
     println!(
         "Antigravity processes: {}",
-        process::scan(Some(&install)).len()
+        process::scan(&crate::process_path::snapshot().unwrap(), Some(&install)).len()
     );
 
     let http = reqwest::Client::builder()

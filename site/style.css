@@ -149,10 +149,6 @@ footer {
   transition: color 120ms ease;
 }
 
-.nav-links a:hover {
-  color: var(--text);
-}
-
 .nav-actions {
   display: flex;
   align-items: center;
@@ -750,6 +746,7 @@ footer {
   color: var(--text-2);
 }
 
+.nav-links a:hover,
 .footer-links a:hover {
   color: var(--text);
 }

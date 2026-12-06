@@ -515,7 +515,7 @@ pub async fn switch(orbit: &Arc<Orbit>, provider: Provider, id: &str) -> Result<
         let (subject, org, _, _) = target.identity(provider)?;
         desktop.verify(&orbit.http, &subject, &org).await?;
     }
-    let was_running = process::is_running(provider, &install);
+    let was_running = process::is_running(&crate::process_path::snapshot()?, provider, &install);
     orbit.set_operation(step(SwitchStep::Closing));
     process::stop(provider, &install).await?;
     // Electron may flush its last credential and workspace changes during shutdown.
@@ -618,7 +618,7 @@ pub async fn control(orbit: &Arc<Orbit>, provider: Provider, restart: bool) -> R
     })?;
     let _sync = orbit.sync_lock.lock().await;
     let install = install::locate(provider);
-    let was_running = process::is_running(provider, &install);
+    let was_running = process::is_running(&crate::process_path::snapshot()?, provider, &install);
     process::stop(provider, &install).await?;
     let result = if restart {
         let repair = (|| {
