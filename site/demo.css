@@ -439,9 +439,6 @@
   align-items: center;
   gap: 10px;
 }
-.demo-quota-row > .demo-meter:nth-child(2):last-child {
-  grid-column: 2 / -1;
-}
 
 .demo-quota-group {
   font-size: 10.5px;
@@ -455,6 +452,10 @@
   align-items: center;
   gap: 5px;
   --m-color: #5f8972;
+}
+
+.demo-quota-row > .demo-meter:nth-child(2):last-child {
+  grid-column: 2 / -1;
 }
 
 .demo-meter-low {

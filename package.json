@@ -2,27 +2,28 @@
   "name": "orbitswitch",
   "private": true,
   "type": "module",
+  "packageManager": "bun@1.4.5",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "tauri": "tauri",
-    "check": "biome check . && tsc --noEmit",
+    "check": "biome check --error-on-warnings . && tsc --noEmit",
     "test": "bun test"
   },
   "dependencies": {
     "@tauri-apps/api": "2.13.0",
     "@tauri-apps/plugin-clipboard-manager": "2.5.0",
     "@tauri-apps/plugin-opener": "2.7.3",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.5.15",
+    "@biomejs/biome": "2.6.10",
     "@tauri-apps/cli": "2.13.0",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
-    "@vitejs/plugin-react": "6.1.1",
+    "@vitejs/plugin-react": "6.3.1",
     "typescript": "7.0.2",
-    "vite": "8.3.2"
+    "vite": "8.4.1"
   }
 }

@@ -32,34 +32,35 @@ getrandom = "0.4"
 url = "2.5"
 thiserror = "2"
 chrono = { version = "0.4", default-features = false, features = ["clock", "serde", "std"] }
-sysinfo = { version = "0.39", default-features = false, features = ["system"] }
+sysinfo = { version = "0.40", default-features = false, features = ["system"] }
 memchr = "2"
 auto-launch = "0.6"
 sys-locale = "0.3"
 log = "0.4"
 tauri-plugin-updater = "2.14.1"
-toml = "1.1"
+toml = "1.2"
 unicode-normalization = "0.1"
-aes = "0.8"
-cbc = { version = "0.1", features = ["alloc"] }
-pbkdf2 = "0.12"
-sha1 = "0.10"
-aes-gcm = "0.10"
-rusqlite = { version = "0.38", features = ["bundled"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
 
 [dev-dependencies]
 tauri = { version = "2.13", features = ["test"] }
 tempfile = "3"
 
 [target.'cfg(target_os = "macos")'.dependencies]
-keyring = { version = "3.6", default-features = false, features = ["apple-native"] }
+aes = "0.9"
+cbc = { version = "0.2", features = ["alloc"] }
+pbkdf2 = "0.13"
+sha1 = "0.11"
+keyring = "4.2"
+# The native icon passed to Tauri must use the same tray-icon version as Tauri.
 tray-icon = { version = "0.27", default-features = false }
 window-vibrancy = "0.8"
 objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSView"] }
 
 [target.'cfg(windows)'.dependencies]
-keyring = { version = "3.6", default-features = false, features = ["windows-native"] }
-windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_Security_Cryptography", "Win32_System_Memory", "Win32_System_Threading"] }
+aes-gcm = "0.11"
+keyring = "4.2"
+windows-sys = { version = "0.101", features = ["Win32_Foundation", "Win32_Security_Credentials", "Win32_Security_Cryptography", "Win32_System_Memory", "Win32_System_Threading"] }
 
 [profile.release]
 codegen-units = 1

@@ -104,9 +104,9 @@
   opacity: 0;
 }
 
+.card-more:focus-visible,
 .card:hover .card-more,
-.card:focus-within .card-more,
-.card-more:focus-visible {
+.card:focus-within .card-more {
   opacity: 1;
 }
 
@@ -114,6 +114,22 @@
   display: flex;
   flex-direction: column;
   gap: 7px;
+}
+
+.card-binding {
+  margin: 0 14px 10px;
+  font-size: 10px;
+  color: var(--text-2);
+}
+
+.card-binding button {
+  font-size: inherit;
+  margin-left: 5px;
+}
+
+.card-stale {
+  color: var(--meter-low);
+  font-size: 10px;
 }
 
 .card-hint {

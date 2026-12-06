@@ -78,7 +78,7 @@ impl Orbit {
             .timeout(Duration::from_secs(30))
             .build()?;
         let install = Install::locate();
-        let running = process::is_app_running(install.as_ref());
+        let running = process::is_app_running(&crate::process_path::snapshot()?, install.as_ref());
         Ok(Orbit {
             app,
             http,
@@ -189,18 +189,25 @@ impl Orbit {
 
     /// Re-checks installed clients and running processes outside the snapshot lock.
     pub fn refresh_status(&self) {
+        let system = match crate::process_path::snapshot() {
+            Ok(system) => system,
+            Err(err) => {
+                log::warn!("could not refresh client process status: {err}");
+                return;
+            }
+        };
         let install = self
             .state()
             .install
             .clone()
             .filter(|i| i.main_exe.is_file())
             .or_else(Install::locate);
-        let running = process::is_app_running(install.as_ref());
+        let running = process::is_app_running(&system, install.as_ref());
         let native_clients = [Provider::Codex, Provider::Claude]
             .into_iter()
             .map(|provider| {
                 let install = crate::native::install::locate(provider);
-                let running = crate::native::process::is_running(provider, &install);
+                let running = crate::native::process::is_running(&system, provider, &install);
                 (provider, (install, running))
             })
             .collect();

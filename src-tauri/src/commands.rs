@@ -87,11 +87,20 @@ pub async fn switch_account(orbit: Shared<'_>, id: String) -> Result<()> {
 }
 
 #[tauri::command]
-pub fn running_processes(orbit: Shared<'_>, provider: Provider) -> Vec<RelatedProcess> {
+pub fn running_processes(orbit: Shared<'_>, provider: Provider) -> Result<Vec<RelatedProcess>> {
     if provider == Provider::Antigravity {
-        process::scan(orbit.install().ok().as_ref())
+        let install = orbit.install().ok();
+        Ok(process::scan(
+            &crate::process_path::snapshot()?,
+            install.as_ref(),
+        ))
     } else {
-        native::process::scan(provider, &native::install::locate(provider))
+        let install = native::install::locate(provider);
+        Ok(native::process::scan(
+            &crate::process_path::snapshot()?,
+            provider,
+            &install,
+        ))
     }
 }
 

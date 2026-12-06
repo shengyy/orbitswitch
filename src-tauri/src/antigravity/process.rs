@@ -8,7 +8,7 @@
 use std::path::Path;
 use std::time::{Duration, Instant};
 
-use sysinfo::{Pid, Process, ProcessRefreshKind, ProcessesToUpdate, System, UpdateKind};
+use sysinfo::{Pid, Process, System};
 
 use crate::antigravity::install::Install;
 use crate::error::{Error, Result};
@@ -19,16 +19,6 @@ const GRACEFUL_TIMEOUT: Duration = Duration::from_secs(8);
 const FORCE_TIMEOUT: Duration = Duration::from_secs(3);
 const LAUNCH_TIMEOUT: Duration = Duration::from_secs(15);
 const POLL: Duration = Duration::from_millis(250);
-
-fn snapshot() -> System {
-    let mut system = System::new();
-    system.refresh_processes_specifics(
-        ProcessesToUpdate::All,
-        true,
-        ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet),
-    );
-    system
-}
 
 fn classify(install: Option<&Install>, exe: &Path) -> Option<ProcessKind> {
     let file_name = exe.file_name()?.to_string_lossy().to_ascii_lowercase();
@@ -56,8 +46,8 @@ fn related(system: &System, install: Option<&Install>) -> Vec<(Pid, ProcessKind)
         .collect()
 }
 
-pub fn scan(install: Option<&Install>) -> Vec<RelatedProcess> {
-    related(&snapshot(), install)
+pub fn scan(system: &System, install: Option<&Install>) -> Vec<RelatedProcess> {
+    related(system, install)
         .into_iter()
         .map(|(pid, kind)| RelatedProcess {
             pid: pid.as_u32(),
@@ -66,13 +56,15 @@ pub fn scan(install: Option<&Install>) -> Vec<RelatedProcess> {
         .collect()
 }
 
-pub fn is_app_running(install: Option<&Install>) -> bool {
-    scan(install).iter().any(|p| p.kind == ProcessKind::App)
+pub fn is_app_running(system: &System, install: Option<&Install>) -> bool {
+    scan(system, install)
+        .iter()
+        .any(|p| p.kind == ProcessKind::App)
 }
 
 /// Asks the IDE and CLI to quit, then force-kills whatever is left.
 pub async fn stop_all(install: Option<&Install>) -> Result<()> {
-    let system = snapshot();
+    let system = process_path::snapshot()?;
     for (pid, kind) in related(&system, install) {
         if matches!(kind, ProcessKind::App | ProcessKind::Cli)
             && let Some(process) = system.process(pid)
@@ -80,10 +72,11 @@ pub async fn stop_all(install: Option<&Install>) -> Result<()> {
             request_exit(process);
         }
     }
-    if wait_until(GRACEFUL_TIMEOUT, || scan(install).is_empty()).await {
+    let stopped = || Ok(scan(&process_path::snapshot()?, install).is_empty());
+    if wait_until(GRACEFUL_TIMEOUT, stopped).await? {
         return Ok(());
     }
-    let system = snapshot();
+    let system = process_path::snapshot()?;
     let survivors = related(&system, install);
     log::warn!("force-killing {} Antigravity process(es)", survivors.len());
     for (pid, _) in &survivors {
@@ -91,30 +84,40 @@ pub async fn stop_all(install: Option<&Install>) -> Result<()> {
             process.kill();
         }
     }
-    if wait_until(FORCE_TIMEOUT, || scan(install).is_empty()).await {
+    if wait_until(FORCE_TIMEOUT, stopped).await? {
         Ok(())
     } else {
-        Err(Error::ProcessStuck(scan(install).len()))
+        Err(Error::ProcessStuck(
+            scan(&process_path::snapshot()?, install).len(),
+        ))
     }
 }
 
 pub async fn launch(install: &Install) -> Result<()> {
     spawn_app(&install.root, &install.main_exe).map_err(|err| Error::Launch(err.to_string()))?;
-    if wait_until(LAUNCH_TIMEOUT, || is_app_running(Some(install))).await {
+    let running = wait_until(LAUNCH_TIMEOUT, || {
+        Ok(is_app_running(&process_path::snapshot()?, Some(install)))
+    })
+    .await
+    .map_err(|err| Error::Launch(err.to_string()))?;
+    if running {
         Ok(())
     } else {
         Err(Error::Launch("Antigravity did not start in time".into()))
     }
 }
 
-async fn wait_until(timeout: Duration, mut done: impl FnMut() -> bool) -> bool {
+async fn wait_until(
+    timeout: Duration,
+    mut done: impl FnMut() -> std::io::Result<bool>,
+) -> std::io::Result<bool> {
     let deadline = Instant::now() + timeout;
     loop {
-        if done() {
-            return true;
+        if done()? {
+            return Ok(true);
         }
         if Instant::now() >= deadline {
-            return false;
+            return Ok(false);
         }
         tokio::time::sleep(POLL).await;
     }
@@ -182,6 +185,16 @@ mod tests {
         }
     }
 
+    #[tokio::test]
+    async fn failed_process_scan_aborts_polling() {
+        let error = wait_until(Duration::ZERO, || {
+            Err(std::io::ErrorKind::PermissionDenied.into())
+        })
+        .await
+        .unwrap_err();
+        assert_eq!(error.kind(), std::io::ErrorKind::PermissionDenied);
+    }
+
     #[test]
     fn classifies_only_processes_from_the_installed_directory_and_the_agy_cli() {
         let temp = tempfile::tempdir().unwrap();
@@ -229,15 +242,15 @@ mod tests {
             .spawn()
             .unwrap();
         let found = wait_until(Duration::from_secs(5), || {
-            scan(Some(&discovered))
+            Ok(scan(&process_path::snapshot()?, Some(&discovered))
                 .iter()
-                .any(|p| p.pid == child.id() && p.kind == ProcessKind::App)
+                .any(|p| p.pid == child.id() && p.kind == ProcessKind::App))
         })
         .await;
         let _ = child.kill();
         child.wait().unwrap();
         assert!(
-            found,
+            found.unwrap(),
             "the running fixture should be classified as the main app"
         );
     }

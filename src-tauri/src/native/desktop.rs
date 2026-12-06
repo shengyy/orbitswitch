@@ -295,7 +295,7 @@ fn verify_identity(body: &Value, subject: &str, org: &str, active_org: bool) -> 
 
 #[cfg(target_os = "macos")]
 fn decrypt(bytes: &[u8]) -> Result<Vec<u8>> {
-    use cbc::cipher::{BlockDecryptMut, KeyIvInit, block_padding::Pkcs7};
+    use cbc::cipher::{BlockModeDecrypt, KeyIvInit, block_padding::Pkcs7};
     if !bytes.starts_with(b"v10") {
         return Err(Error::Invalid(
             "unsupported desktop cookie encryption".into(),
@@ -306,13 +306,13 @@ fn decrypt(bytes: &[u8]) -> Result<Vec<u8>> {
     let mut key = [0u8; 16];
     pbkdf2::pbkdf2_hmac::<sha1::Sha1>(password.as_bytes(), b"saltysalt", 1003, &mut key);
     cbc::Decryptor::<aes::Aes128>::new(&key.into(), &[b' '; 16].into())
-        .decrypt_padded_vec_mut::<Pkcs7>(&bytes[3..])
+        .decrypt_padded_vec::<Pkcs7>(&bytes[3..])
         .map_err(|_| Error::VerifyFailed)
 }
 #[cfg(windows)]
 fn decrypt(bytes: &[u8]) -> Result<Vec<u8>> {
     use aes_gcm::{
-        Aes256Gcm, Nonce,
+        Aes256Gcm,
         aead::{Aead, KeyInit},
     };
     fn unprotect(bytes: &[u8]) -> Result<Vec<u8>> {
@@ -378,7 +378,10 @@ fn decrypt(bytes: &[u8]) -> Result<Vec<u8>> {
     }
     Aes256Gcm::new_from_slice(&key)
         .map_err(|_| Error::VerifyFailed)?
-        .decrypt(Nonce::from_slice(&bytes[3..15]), &bytes[15..])
+        .decrypt(
+            bytes[3..15].try_into().map_err(|_| Error::VerifyFailed)?,
+            &bytes[15..],
+        )
         .map_err(|_| Error::VerifyFailed)
 }
 #[cfg(not(any(target_os = "macos", windows)))]

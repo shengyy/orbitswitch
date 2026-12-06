@@ -1,6 +1,13 @@
-//! Match executable paths reported by the OS to the discovered client installation.
+//! Read executable paths from the OS and match them to a discovered client installation.
 
 use std::path::Path;
+use sysinfo::{ProcessRefreshKind, RefreshKind, System, UpdateKind};
+
+pub fn snapshot() -> std::io::Result<System> {
+    let processes = ProcessRefreshKind::nothing().with_exe(UpdateKind::OnlyIfNotSet);
+    System::new_with_specifics(RefreshKind::nothing().with_processes(processes))
+        .map_err(std::io::Error::other)
+}
 
 pub fn matches(expected: &Path, actual: &Path) -> bool {
     if expected == actual {
@@ -21,13 +28,10 @@ pub fn matches(expected: &Path, actual: &Path) -> bool {
 }
 
 pub fn within(root: &Path, exe: &Path) -> bool {
-    if exe.starts_with(root) {
-        return true;
-    }
     #[cfg(windows)]
     {
-        exe.ancestors().skip(1).any(|dir| matches(root, dir))
+        exe.starts_with(root) || exe.ancestors().skip(1).any(|dir| matches(root, dir))
     }
     #[cfg(not(windows))]
-    false
+    exe.starts_with(root)
 }
